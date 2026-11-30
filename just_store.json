@@ -1,0 +1,67 @@
+{
+  "author": {
+    "name": "Just Unknown",
+    "url": "https://justunknown.com"
+  },
+  "category": "kits",
+  "dependencies": {
+    "just_navigation_kit": "^0.1.0-beta.1",
+    "just_traffic_kit": "^0.1.0-beta.1"
+  },
+  "description": "Pedestrians for just_game_engine in 3D: people who walk a city's sidewalks and cross at its crossings with the lights, sit on benches, chat and wait at spots, dodge and run from cars and get knocked down by them, on a walkway graph far off and in a navmesh crowd near the player. In 3-D: on Windows, macOS, Linux, Android and iOS (3-D does not run on the web).",
+  "editor": {
+    "editorOnlyLibraries": [
+      "editor.dart",
+      "src/editor/"
+    ],
+    "modules": [
+      {
+        "class": "CrowdModule",
+        "library": "package:just_crowd_kit/editor.dart",
+        "order": 14
+      }
+    ]
+  },
+  "id": "just_crowd_kit",
+  "kind": "kit",
+  "license": {
+    "file": "LICENSE",
+    "spdx": "BSD-3-Clause"
+  },
+  "name": "Crowd Kit",
+  "previews": [],
+  "requires": {
+    "just_game_engine": "^2.1.0",
+    "just_game_engine_editor": "^0.2.0"
+  },
+  "runtime": {
+    "componentTypes": [
+      "CrowdSettings3DComponent",
+      "CrowdSpot3DComponent",
+      "Pedestrian3DComponent"
+    ],
+    "extensions": [
+      {
+        "const": "CrowdKit.extension",
+        "library": "package:just_crowd_kit/just_crowd_kit.dart",
+        "order": 35
+      }
+    ],
+    "setup": {
+      "file": "lib/game/game_boot.dart",
+      "snippet": "// After the traffic kit's and the navigation kit's systems: the people walk\n// the traffic kit's walkways and a navmesh crowd near the player.\nCrowdKit.systems(engine).forEach(engine.world.addSystem);"
+    }
+  },
+  "schema": 1,
+  "stage": "beta",
+  "summary": "Pedestrians in 3-D: sidewalks, crossings, benches, and people who react to cars.",
+  "tags": [
+    "3d",
+    "pedestrians",
+    "crowd",
+    "city",
+    "ai",
+    "npc"
+  ],
+  "version": "0.1.0-beta.1"
+}

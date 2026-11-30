@@ -1,8 +1,10 @@
 name: just_crowd_kit
 description: "Pedestrians for just_game_engine in 3D: people who walk a city's sidewalks and cross at its crossings with the lights, sit on benches, chat and wait at spots, dodge and run from cars and get knocked down by them, on a walkway graph far off and in a navmesh crowd near the player."
-version: 0.1.0
+version: 0.1.0-beta.1
 publish_to: none
 homepage: https://engine.justunknown.com/
+repository: https://github.com/just-unknown-dev/just-crowd-kit
+issue_tracker: https://github.com/just-unknown-dev/just-crowd-kit/issues
 
 environment:
   sdk: ^3.12.2
@@ -11,11 +13,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  just_game_engine: ^2.0.0
+  just_game_engine: ^2.1.0
   # Its walkways, lights and crossings, and the cars it keeps out of the way of.
-  just_traffic_kit: ^0.1.0
+  just_traffic_kit: ^0.1.0-beta.1
   # People near the player walk in its Detour crowd.
-  just_navigation_kit: ^0.1.0
+  just_navigation_kit: ^0.1.0-beta.1
   # The editor's crowd pieces (package:just_crowd_kit/editor.dart).
   just_editor_core: ^0.2.0
 
@@ -24,7 +26,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   # Its tests draw the roads as splines.
-  just_world_builder_kit: ^0.2.2-beta.1
+  just_world_builder_kit: ^0.3.0-beta.1
   # Its editor tests run the editor.
   just_game_engine_editor: ^0.2.0
 
