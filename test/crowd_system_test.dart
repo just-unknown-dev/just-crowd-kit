@@ -92,6 +92,11 @@ Map<String, Object?> _carPrefab() {
     physics.dispose();
     context.dispose();
   });
+  return (world, _streets(world, control: control));
+}
+
+/// That city's streets, ground and settings, and the player in it.
+Entity _streets(World world, {JunctionControl control = JunctionControl.lights}) {
   world.createEntityWithComponents([
     TransformComponent(position: Vector3(80, 0.5, 80)),
     Collider3DComponent(size: Vector3(400, 1, 400)),
@@ -116,8 +121,7 @@ Map<String, Object?> _carPrefab() {
       if (k < 2) street(at(i, k), at(i, k + 1));
     }
   }
-  final player = world.createEntityWithComponents([TransformComponent(position: Vector3(80, -1, 80)), StreamingSourceComponent()], name: 'Player');
-  return (world, player);
+  return world.createEntityWithComponents([TransformComponent(position: Vector3(80, -1, 80)), StreamingSourceComponent()], name: 'Player');
 }
 
 void main() {
@@ -165,6 +169,34 @@ void main() {
     expect(walked.values.where((m) => m > 30).length, greaterThan(20), reason: 'people walked on');
   });
   }
+
+  test('people someone destroyed are let go, and a level cleared under the crowd leaves none behind', () async {
+    final (world, _) = _city(cars: 0);
+    world.update(_dt);
+    await TrafficKit.ready(world);
+    final crowd = world.getSystem<CrowdSystem>()!;
+    for (var i = 0; i < 60 * 3; i++) {
+      world.update(_dt);
+    }
+    final gone = crowd.people.first;
+    final person = gone.getComponent<Pedestrian3DComponent>()!.person;
+    world.destroyEntity(gone);
+    world.update(_dt);
+    expect(crowd.people, isNot(contains(gone)));
+    expect(crowd.sim!.people, isNot(contains(person)));
+
+    // All of them, those kept for spawning again too.
+    crowd.clear();
+    world.destroyAllEntities();
+    world.update(_dt);
+    expect(crowd.people, isEmpty);
+    _streets(world);
+    for (var i = 0; i < 60 * 3; i++) {
+      world.update(_dt);
+    }
+    expect(crowd.people, isNotEmpty);
+    expect(crowd.people.every((e) => e.isAlive), isTrue);
+  });
 
   test('a speeding car: people near run, the one it hits is knocked down and gets up', () async {
     final (world, _) = _city(cars: 0);

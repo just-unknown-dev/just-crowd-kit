@@ -116,6 +116,7 @@ class CrowdSystem extends System implements OriginShiftListener {
     final traffic = world.getSystem<TrafficSystem>();
     final net = traffic?.network;
     if (traffic == null || net == null) return;
+    _forgetDestroyed();
     if (!identical(net, _network)) {
       // The roads were built again: start over on them.
       for (final e in [..._people]) {
@@ -374,7 +375,7 @@ class CrowdSystem extends System implements OriginShiftListener {
 
   Entity? _spawn(CrowdSim sim, CrowdSettings3DComponent settings, Walkway w, double s) {
     final look = _pickLook(sim, settings);
-    final pooled = _pool[look];
+    final pooled = _pool[look]?..removeWhere((e) => !e.isAlive);
     Entity e;
     if (pooled != null && pooled.isNotEmpty) {
       e = pooled.removeLast()..isActive = true;
@@ -421,6 +422,19 @@ class CrowdSystem extends System implements OriginShiftListener {
       if (r <= 0) return i;
     }
     return settings.looks.length - 1;
+  }
+
+  /// Lets go of people whose entities someone destroyed: a level cleared, a
+  /// game that took them away.
+  void _forgetDestroyed() {
+    if (_people.every((e) => e.isAlive)) return;
+    _people.removeWhere((e) => !e.isAlive);
+    final sim = _sim;
+    if (sim == null) return;
+    for (final person in [...sim.people]) {
+      if (person.entity?.isAlive ?? true) continue;
+      sim.remove(person);
+    }
   }
 
   void _letGo(Entity e) {

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- People someone else destroyed (a level cleared) are let go: they were taken out of the pool and spawned again, or walked on, and that threw.
+
 ## 0.1.0-beta.1
 
 ### Added
