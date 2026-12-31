@@ -1,28 +1,25 @@
 # Changelog
 
-## Unreleased
-
-### Fixed
-
-- People someone else destroyed (a level cleared) are let go: they were taken out of the pool and spawned again, or walked on, and that threw.
-- The people are there as a level begins, with the next just_game_engine (2.3.0): their models and materials are read with it, by `SceneLoader.loadAsset` and as the editor opens the scene. They were read once the level played.
-
 ## 0.2.0-beta.1
+
+Requires just_game_engine ^2.3.0, just_traffic_kit ^0.2.0-beta.1 and just_navigation_kit ^0.2.0-beta.1.
 
 ### Added
 
 - **Different people in one crowd.** A `CrowdLook` can name a `model` of its own: a different person with the crowd's clips (the same humanoid skeleton), drawn in place of `CrowdSettings3DComponent.model`, with its weight. Looks without one keep the settings' model and recolour its slots as before; the settings' model may be empty when every look has its own.
 - `CrowdSettings3DComponent.modelOf(look)` (the model a look is drawn with) and `hasModel` (whether anyone can be drawn).
 
-### Fixed
-
-- Benches and bus shelters are no longer drawn inside out. Their boxes' faces were wound back to front for the renderer (its front is the side a triangle's right-handed normal points to, as the engine's `MeshBuilder` winds shapes), so each box showed its far faces.
-
 ### Changed
 
 - A look that has no model to wear (none of its own, none in the settings) never comes.
 - The editor's crowd summary counts the different people.
 - A look saves `model` only when it has one: old saves read and write the same.
+
+### Fixed
+
+- Benches and bus shelters are no longer drawn inside out. Their boxes' faces were wound back to front for the renderer (its front is the side a triangle's right-handed normal points to, as the engine's `MeshBuilder` winds shapes), so each box showed its far faces.
+- People someone else destroyed (a level cleared) are let go: they were taken out of the pool and spawned again, or walked on, and that threw.
+- The people are there as a level begins: their models and materials are read with it, by `SceneLoader.loadAsset` and as the editor opens the scene. They were read once the level played.
 
 ## 0.1.0-beta.1
 
