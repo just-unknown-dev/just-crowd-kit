@@ -8,7 +8,7 @@
     "just_navigation_kit": "^0.2.0-beta.1",
     "just_traffic_kit": "^0.2.0-beta.1"
   },
-  "description": "Pedestrians for just_game_engine in 3D: people who walk a city's sidewalks and cross at its crossings with the lights, sit on benches, chat and wait at spots, dodge and run from cars and get knocked down by them, on a walkway graph far off and in a navmesh crowd near the player. In 3-D: on Windows, macOS, Linux, Android and iOS (3-D does not run on the web).",
+  "description": "Pedestrians for just_game_engine in 3D: people who walk a city's sidewalks and cross at its crossings with the lights, sit on benches, chat and wait at spots, dodge and run from cars and get knocked down by them, on a walkway graph far off and in a navmesh crowd near the player. In 3-D: on Windows, macOS, Linux, Android and iOS (not on the web: the navmesh is native code).",
   "editor": {
     "editorOnlyLibraries": [
       "editor.dart",
