@@ -330,7 +330,7 @@ class CrowdSystem extends System implements OriginShiftListener {
       if (d > radius * 1.15 && !(lying && _seen(eye, pos, radius))) _letGo(e);
     }
     _crowd(sim, at, crowdRadius);
-    if (!settings.enabled || settings.model.isEmpty) return;
+    if (!settings.enabled || !settings.hasModel) return;
     final ways = [
       for (final w in sim.network.walkways)
         if (w.kind != WalkwayKind.crossing && w.length > 4 && _level(w.positionAt(w.length / 2, _p), at) < radius + w.length / 2) w,
@@ -381,11 +381,13 @@ class CrowdSystem extends System implements OriginShiftListener {
       e = pooled.removeLast()..isActive = true;
       e.getComponent<Lod3DComponent>()?.shadowDistance = quality.shadowDistance;
     } else {
+      final model = settings.modelOf(look);
+      if (model.isEmpty) return null;
       final rng = sim.random;
       final materials = look >= 0 && look < settings.looks.length ? Map.of(settings.looks[look].materials) : <String, String>{};
       e = world.createEntityWithComponents([
         TransformComponent(scale: Vector3(1, 1, 1) * (0.93 + rng.nextDouble() * 0.12)),
-        ModelComponent(model: settings.model, materials: materials),
+        ModelComponent(model: model, materials: materials),
         AnimationPlayerComponent(clip: 'idle', loop: true, playing: true, crossfade: sim.crossfade),
         Ragdoll3DComponent(mass: 70, blendIn: 0.06, getUpSeconds: 0.5),
         Lod3DComponent(animationLod: true, shadowDistance: quality.shadowDistance),
@@ -414,14 +416,25 @@ class CrowdSystem extends System implements OriginShiftListener {
   }
 
   int _pickLook(CrowdSim sim, CrowdSettings3DComponent settings) {
-    if (settings.looks.isEmpty) return -1;
-    final total = settings.looks.fold(0.0, (a, l) => a + math.max(0, l.weight));
+    final looks = settings.looks;
+    if (looks.isEmpty) return -1;
+    // A look with no model to wear (none of its own, none in the settings)
+    // never comes.
+    double weight(int i) => settings.modelOf(i).isEmpty ? 0 : math.max(0, looks[i].weight);
+    var total = 0.0;
+    for (var i = 0; i < looks.length; i++) {
+      total += weight(i);
+    }
     var r = sim.random.nextDouble() * total;
-    for (var i = 0; i < settings.looks.length; i++) {
-      r -= math.max(0, settings.looks[i].weight);
+    var last = looks.length - 1;
+    for (var i = 0; i < looks.length; i++) {
+      final w = weight(i);
+      if (w <= 0) continue;
+      last = i;
+      r -= w;
       if (r <= 0) return i;
     }
-    return settings.looks.length - 1;
+    return last;
   }
 
   /// Lets go of people whose entities someone destroyed: a level cleared, a

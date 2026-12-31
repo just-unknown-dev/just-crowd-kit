@@ -90,7 +90,10 @@ class CrowdModule extends EditorModule {
       type: 'CrowdSettings3DComponent',
       summary: (c) {
         final s = c as CrowdSettings3DComponent;
-        return s.model.isEmpty ? 'no person chosen' : '${s.looks.length} looks · ${s.density.toStringAsFixed(0)} a 100 m';
+        if (!s.hasModel) return 'no person chosen';
+        final people = {if (s.model.isNotEmpty) s.model, for (final l in s.looks) l.model}..remove('');
+        final who = people.length > 1 ? '${people.length} people · ' : '';
+        return '$who${s.looks.length} looks · ${s.density.toStringAsFixed(0)} a 100 m';
       },
       actions: [
         InspectorAction(

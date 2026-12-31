@@ -37,10 +37,11 @@ final class CrowdQuality {
 }
 
 /// One way a pedestrian looks: the materials of the model's slots it is
-/// drawn with (`JGE_Coral` → a material file, say).
+/// drawn with (`JGE_Coral` → a material file, say), a model of its own (a
+/// different person with the same clips), or both.
 final class CrowdLook {
-  /// A look with [materials].
-  const CrowdLook(this.materials, {this.weight = 1});
+  /// A look with [materials], on [model] (the settings' when empty).
+  const CrowdLook(this.materials, {this.weight = 1, this.model = ''});
 
   /// Slot name → material file.
   final Map<String, String> materials;
@@ -48,16 +49,25 @@ final class CrowdLook {
   /// How often it turns up against the others.
   final double weight;
 
+  /// Its own person, in place of `CrowdSettings3DComponent.model`: a
+  /// humanoid with the crowd's clips; empty for the settings' model.
+  final String model;
+
   /// As saved.
-  Map<String, Object?> toJson() => {'materials': materials, 'weight': weight};
+  Map<String, Object?> toJson() => {if (model.isNotEmpty) 'model': model, 'materials': materials, 'weight': weight};
 
   /// Read back; null for something that is not one.
   static CrowdLook? fromJson(Object? json) {
     if (json is! Map) return null;
     final m = json['materials'];
-    if (m is! Map) return null;
+    final model = json['model'];
+    if (m is! Map && model is! String) return null;
     final w = json['weight'];
-    return CrowdLook({for (final e in m.entries) '${e.key}': '${e.value}'}, weight: w is num ? w.toDouble() : 1);
+    return CrowdLook(
+      {if (m is Map) for (final e in m.entries) '${e.key}': '${e.value}'},
+      weight: w is num ? w.toDouble() : 1,
+      model: model is String ? model : '',
+    );
   }
 }
 
@@ -65,7 +75,7 @@ final class CrowdLook {
 /// how many round the player. One per level, beside the roads'
 /// `TrafficSettings3DComponent`.
 class CrowdSettings3DComponent extends Component {
-  /// Settings; an empty [model] spawns no one.
+  /// Settings; no model, here or in a look, spawns no one.
   CrowdSettings3DComponent({
     this.model = '',
     List<CrowdLook>? looks,
@@ -80,11 +90,23 @@ class CrowdSettings3DComponent extends Component {
 
   /// The person's model: a humanoid with the crowd's clips (`idle`, `walk`,
   /// `run`, `dodge`, `dodge_back`, `hit`, `sit_enter`, `sit_idle`,
-  /// `sit_talk`, `sit_exit`, `talk`, `phone`, `wait_arms`, `get_up`).
+  /// `sit_talk`, `sit_exit`, `talk`, `phone`, `wait_arms`, `get_up`). A look
+  /// with a model of its own is drawn with that one: many different people
+  /// share the clips and the walking. Empty when every look has its own.
   String model;
 
   /// The looks they come in.
   List<CrowdLook> looks;
+
+  /// The model look [look] is drawn with: its own, else [model]; [model]
+  /// for -1 (no looks).
+  String modelOf(int look) {
+    final own = look >= 0 && look < looks.length ? looks[look].model : '';
+    return own.isNotEmpty ? own : model;
+  }
+
+  /// Whether anyone can be drawn: a [model], or a look with its own.
+  bool get hasModel => model.isNotEmpty || looks.any((l) => l.model.isNotEmpty);
 
   /// People per 100 m of sidewalk round the player.
   double density;

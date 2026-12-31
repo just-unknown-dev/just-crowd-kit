@@ -56,6 +56,18 @@ abstract final class CrowdKit {
     ),
   ];
 
+  // The people a level's crowd will spawn, read as the level loads.
+  static void _needs(CrowdSettings3DComponent settings, SceneNeeds needs) {
+    if (!settings.enabled) return;
+    if (settings.looks.isEmpty && settings.model.isNotEmpty) needs.models.add(settings.model);
+    for (var i = 0; i < settings.looks.length; i++) {
+      final look = settings.looks[i], model = settings.modelOf(i);
+      if (look.weight <= 0 || model.isEmpty) continue;
+      needs.models.add(model);
+      needs.materials.addAll(look.materials.values);
+    }
+  }
+
   /// How they are saved, loaded and shown.
   static List<ComponentDefinition> get definitions => [settings, spot];
 
@@ -88,8 +100,8 @@ abstract final class CrowdKit {
       icon: Icons.groups,
       accentColor: _accent,
       fields: {
-        'model': const FieldHint(label: 'Person', description: 'A humanoid model with the crowd clips.'),
-        'looks': const FieldHint(label: 'Looks', description: 'Materials for its slots, and how often each comes.'),
+        'model': const FieldHint(label: 'Person', description: 'A humanoid model with the crowd clips; empty when every look has its own.'),
+        'looks': const FieldHint(label: 'Looks', description: 'Materials for its slots or a person of their own, and how often each comes.'),
         'density': _num('Density', '/100 m', step: 0.5, digits: 1, description: 'People per 100 m of sidewalk.'),
         'maxPeople': const FieldHint(label: 'Most people', description: "0: the platform's."),
         'radius': _num('Reach', 'm', step: 1, digits: 0, description: "How far round the player people live; 0: the platform's."),
@@ -162,6 +174,7 @@ final class _CrowdExtension implements RefreshableExtension {
     context.fieldTypes.registerAll(CrowdKit.fieldTypes, ifAbsent: true);
     context.definitions.registerAll(CrowdKit.definitions, ifAbsent: true);
     context.renderProviders.register(CrowdFurnitureRenderProvider());
+    context.sceneNeeds.register<CrowdSettings3DComponent>(CrowdKit._needs);
   }
 
   @override

@@ -1,6 +1,6 @@
 name: just_crowd_kit
 description: "Pedestrians for just_game_engine in 3D: people who walk a city's sidewalks and cross at its crossings with the lights, sit on benches, chat and wait at spots, dodge and run from cars and get knocked down by them, on a walkway graph far off and in a navmesh crowd near the player."
-version: 0.1.0-beta.1
+version: 0.2.0-beta.1
 publish_to: none
 homepage: https://engine.justunknown.com/
 repository: https://github.com/just-unknown-dev/just-crowd-kit

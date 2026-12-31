@@ -102,9 +102,10 @@ abstract final class CrowdFurniture {
             n.addAll([normal.x, normal.y, normal.z]);
           }
           // The renderer's front is the winding whose right-handed normal
-          // points away from the shading normal.
+          // points along the shading normal, as the engine's MeshBuilder
+          // winds shapes (wound the other way, a box draws inside out).
           final g = (hu * 2).cross(hv * 2);
-          final flip = g.dot(normal) > 0;
+          final flip = g.dot(normal) < 0;
           for (final (a, bb, cc) in [(0, 1, 2), (0, 2, 3)]) {
             idx.addAll(flip ? [base + a, base + cc, base + bb] : [base + a, base + bb, base + cc]);
           }

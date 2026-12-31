@@ -36,8 +36,9 @@ void main() {
         final i = m.indices[t];
         final normal = Vector3(m.normals[i * 3], m.normals[i * 3 + 1], m.normals[i * 3 + 2]);
         final winding = (at(1) - at(0)).cross(at(2) - at(0));
-        // The renderer's front: the right-handed normal away from the shading one.
-        expect(winding.dot(normal), lessThan(0));
+        // The renderer's front: the right-handed normal along the shading
+        // one, as the engine's MeshBuilder winds shapes.
+        expect(winding.dot(normal), greaterThan(0));
       }
     });
   });

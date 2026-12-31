@@ -11,8 +11,8 @@ await engine.initialize();
 TrafficKit.systems(engine).forEach(engine.world.addSystem);
 NavigationKit.systems(engine).forEach(engine.world.addSystem);
 CrowdKit.systems(engine).forEach(engine.world.addSystem);
+// Reads the cars and the people the level will spawn with it.
 await SceneLoader.loadAsset(engine.world, 'assets/scenes/city.scene.json');
-await TrafficKit.ready(engine.world);
 ```
 
 The app builds Jolt and Recast (`hooks: user_defines: just_jolt: build: true` and `just_recast: build: true`).
@@ -22,7 +22,7 @@ The app builds Jolt and Recast (`hooks: user_defines: just_jolt: build: true` an
 - **Where they walk.** The traffic kit's network has the walkways: each road's sidewalks, the corners round each junction, and a crossing over each road end with a zebra. A crossing under lights shows walk while the road it crosses is red, for long enough to get over.
 - **Who they are.** One `CrowdSettings3DComponent` per level:
   - the person's model: a humanoid with the crowd's clips (`idle`, `idle_breathing`, `walk`, `run`, `dodge`, `dodge_back`, `hit`, `sit_enter`, `sit_idle`, `sit_talk`, `sit_exit`, `talk`, `phone`, `wait_arms`, `get_up`);
-  - its looks: materials for the model's slots, each with a weight;
+  - its looks, each with a weight: materials for the model's slots, or a `model` of its own (a different person with the same clips and skeleton), or both. With a model in every look the settings' model can stay empty;
   - density (people per 100 m of sidewalk round the player), most people, reach, how near the player the navmesh crowd starts (0 for the platform's), walking speed, a seed.
 - **Where they stop.** A `CrowdSpot3DComponent` on an entity facing its front (-Z):
   - **bench**: up to its capacity sit side by side along its X, with a seat height (the clips sit at 0.5 m; a higher or lower seat draws them that much higher or lower). Sitting down, they stand in front of its entity and sit back 26 cm.
@@ -50,4 +50,4 @@ Measured on a Windows desktop in the workspace's traffic city (`traffic_city`), 
 
 ## The workspace's pedestrian
 
-The workspace's `assets/models/jge_pedestrian.glb` is the jge_default character with 15 clips retargeted from Quaternius' Universal Animation Library (CC0, quaternius.com), made with the humanoid-rig-animate tool.
+The workspace's traffic_city gives each look a person of its own: ten Mixamo characters (`assets/models/people/`), each with the same 15 clips, retargeted with the humanoid-rig-animate tool. Eight are from Quaternius' Universal Animation Library (CC0, quaternius.com): `sit_enter`, `sit_idle`, `sit_talk`, `sit_exit`, `talk`, `phone`, `wait_arms`, `get_up`. The other seven (`idle`, `idle_breathing`, `walk`, `run`, `dodge`, `dodge_back`, `hit`) are Mixamo's, like the characters: they may be used in a finished game, not passed on as files of their own.

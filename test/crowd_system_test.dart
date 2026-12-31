@@ -78,7 +78,7 @@ Map<String, Object?> _carPrefab() {
   };
 }
 
-(World, Entity) _city({int people = 40, int cars = 16, JunctionControl control = JunctionControl.lights}) {
+(World, Entity) _city({int people = 40, int cars = 16, JunctionControl control = JunctionControl.lights, CrowdSettings3DComponent? settings}) {
   final physics = _backend.createWorld(Physics3DWorldSettings());
   final context = EngineContext(extensions: [BuiltInComponents.extension, Physics3D()])..install(CrowdKit.extension);
   context.prefabs = (path) async => PrefabFile.fromJson(_carPrefab());
@@ -92,11 +92,11 @@ Map<String, Object?> _carPrefab() {
     physics.dispose();
     context.dispose();
   });
-  return (world, _streets(world, control: control));
+  return (world, _streets(world, control: control, settings: settings));
 }
 
 /// That city's streets, ground and settings, and the player in it.
-Entity _streets(World world, {JunctionControl control = JunctionControl.lights}) {
+Entity _streets(World world, {JunctionControl control = JunctionControl.lights, CrowdSettings3DComponent? settings}) {
   world.createEntityWithComponents([
     TransformComponent(position: Vector3(80, 0.5, 80)),
     Collider3DComponent(size: Vector3(400, 1, 400)),
@@ -107,7 +107,7 @@ Entity _streets(World world, {JunctionControl control = JunctionControl.lights})
       TransformComponent(),
       TrafficSettings3DComponent(vehicles: [const TrafficVehicleChoice(_prefab)], density: 20, seed: 4),
     ], name: 'Traffic')
-    ..createEntityWithComponents([TransformComponent(), CrowdSettings3DComponent(model: 'test/person.glb', density: 10, seed: 2)], name: 'Crowd');
+    ..createEntityWithComponents([TransformComponent(), settings ?? CrowdSettings3DComponent(model: 'test/person.glb', density: 10, seed: 2)], name: 'Crowd');
   Vector3 at(int i, int k) => Vector3(i * 80.0, -0.02, k * 80.0);
   for (var i = 0; i <= 2; i++) {
     for (var k = 0; k <= 2; k++) {
@@ -236,5 +236,64 @@ void main() {
       world.update(_dt);
     }
     expect(down.mode, isNot(anyOf(PedestrianMode.down, PedestrianMode.getUp)), reason: 'got up and went on');
+  });
+
+  test('looks with people of their own: each comes in its own model, a look with none never comes', () async {
+    final (world, _) = _city(
+      cars: 0,
+      settings: CrowdSettings3DComponent(
+        density: 10,
+        seed: 3,
+        looks: [
+          const CrowdLook({}, model: 'test/megan.glb'),
+          const CrowdLook({}, model: 'test/brian.glb', weight: 2),
+          // No model of its own and none in the settings: nothing to wear.
+          const CrowdLook({'JGE_Coral': 'test/red.material.json'}),
+        ],
+      ),
+    );
+    world.update(_dt);
+    await TrafficKit.ready(world);
+    final crowd = world.getSystem<CrowdSystem>()!;
+    for (var i = 0; i < 30; i++) {
+      world.update(_dt);
+    }
+    expect(crowd.people.length, inInclusiveRange(30, 40));
+    final byModel = <String, int>{};
+    for (final e in crowd.people) {
+      final look = e.getComponent<Pedestrian3DComponent>()!.look;
+      final model = e.getComponent<ModelComponent>()!.model;
+      expect(look, isNot(2), reason: 'the look with no model never comes');
+      expect(model, ['test/megan.glb', 'test/brian.glb'][look]);
+      byModel[model] = (byModel[model] ?? 0) + 1;
+    }
+    expect(byModel.keys, unorderedEquals(['test/megan.glb', 'test/brian.glb']));
+    expect(byModel['test/brian.glb']!, greaterThan(byModel['test/megan.glb']!), reason: 'twice the weight');
+  });
+
+  test('a look saves its model only when it has one, and reads back old saves', () {
+    const plain = CrowdLook({'JGE_Coral': 'a.material.json'}, weight: 2);
+    expect(plain.toJson(), {
+      'materials': {'JGE_Coral': 'a.material.json'},
+      'weight': 2.0,
+    });
+    const own = CrowdLook({}, model: 'assets/models/people/megan.glb');
+    expect(own.toJson()['model'], 'assets/models/people/megan.glb');
+    final back = CrowdLook.fromJson(own.toJson())!;
+    expect(back.model, own.model);
+    expect(back.materials, isEmpty);
+    // A model and no materials is a look; neither is not.
+    expect(CrowdLook.fromJson({'model': 'x.glb'})!.model, 'x.glb');
+    expect(CrowdLook.fromJson({'weight': 1}), isNull);
+    expect(CrowdLook.fromJson(plain.toJson())!.model, isEmpty);
+
+    final settings = CrowdSettings3DComponent(looks: [own, plain]);
+    expect(settings.hasModel, isTrue);
+    expect(settings.modelOf(0), own.model);
+    expect(settings.modelOf(1), isEmpty, reason: 'no model of its own, none in the settings');
+    settings.model = 'test/person.glb';
+    expect(settings.modelOf(1), settings.model);
+    expect(settings.modelOf(-1), settings.model);
+    expect(CrowdSettings3DComponent().hasModel, isFalse);
   });
 }
